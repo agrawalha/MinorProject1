@@ -60,7 +60,8 @@ dependencies {
 
     // Media Processing - CHANGE THIS LINE!
     // OLD: implementation("com.arthenica:mobile-ffmpeg-full:4.4")
-    implementation("com.arthenica:ffmpeg-kit-android-full:6.0-2")
+    implementation(files("libs/ffmpeg-kit-full-gpl-6.0-2.LTS.aar"))
+    implementation("com.arthenica:smart-exception-java9:0.2.1")
 
     implementation("androidx.media3:media3-exoplayer:1.3.1")
     implementation("androidx.media3:media3-ui:1.3.1")
