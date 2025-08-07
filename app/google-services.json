@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "308674215066",
+    "firebase_url": "https://videoenhancing-default-rtdb.firebaseio.com",
+    "project_id": "videoenhancing",
+    "storage_bucket": "videoenhancing.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:308674215066:android:ff32f9cc86beb1a645b323",
+        "android_client_info": {
+          "package_name": "com.example.videocompression"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "308674215066-451lvavp8t4g6fm7cclqpg2jlp4vvpv2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.videocompression",
+            "certificate_hash": "fd3c938776c6cd77712118be3d91c3590285c916"
+          }
+        },
+        {
+          "client_id": "308674215066-s0nte3hp8aogn429ogmu375lf1k6i8ud.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCg07U6fl3O0cnSSEYCApafLpoKhGXRCD0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "308674215066-s0nte3hp8aogn429ogmu375lf1k6i8ud.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
