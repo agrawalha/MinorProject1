@@ -21,8 +21,9 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <TextView
-        android:id="@+id/selectimage"
+    <!-- SELECT VIDEO BUTTON -->
+    <com.google.android.material.button.MaterialButton
+    android:id="@+id/selectButton"
         android:layout_width="0dp"
         android:layout_height="57dp"
         android:layout_marginStart="16dp"
@@ -40,15 +41,17 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/textView8"
         app:layout_constraintTop_toBottomOf="@+id/textView8" />
+
+    <!-- VIDEO PREVIEW (Optional but useful) -->
     <androidx.cardview.widget.CardView
         android:id="@+id/cardView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         app:cardCornerRadius="15dp"
-        app:layout_constraintEnd_toEndOf="@+id/selectimage"
-        app:layout_constraintStart_toStartOf="@+id/selectimage"
-        app:layout_constraintTop_toBottomOf="@+id/selectimage">
+        app:layout_constraintEnd_toEndOf="@+id/selectButton"
+        app:layout_constraintStart_toStartOf="@+id/selectButton"
+        app:layout_constraintTop_toBottomOf="@+id/selectButton">
 
         <FrameLayout
             android:layout_width="350dp"
@@ -60,6 +63,7 @@
                 android:layout_height="match_parent"
                 android:scaleType="centerCrop"
                 android:background="#000000" />
+
             <androidx.media3.ui.PlayerView
                 android:id="@+id/playerView"
                 android:layout_width="match_parent"
@@ -68,7 +72,6 @@
                 android:visibility="gone"
                 app:use_controller="true"
                 app:show_timeout="3000" />
-
 
             <ImageView
                 android:id="@+id/playButton"
@@ -94,5 +97,36 @@
                 android:focusable="true" />
         </FrameLayout>
     </androidx.cardview.widget.CardView>
+
+    <!-- COMPRESS VIDEO BUTTON -->
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/compressButton"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="25dp"
+        android:text="Proceed For Compression"
+        android:background="#936EE6"
+        android:textColor="#D0F4EB"
+        android:textStyle="bold"
+        android:textSize="20sp"
+        app:layout_constraintEnd_toEndOf="@+id/cardView"
+        app:layout_constraintStart_toStartOf="@+id/cardView"
+        app:layout_constraintTop_toBottomOf="@+id/cardView" />
+
+    <!-- STATUS TEXTVIEW -->
+    <TextView
+        android:id="@+id/resultTextView"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="Result will be shown here"
+        android:textSize="16sp"
+        android:paddingTop="20dp"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:textColor="@android:color/black"
+        android:gravity="center"
+        app:layout_constraintTop_toBottomOf="@+id/compressButton"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

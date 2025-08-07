@@ -1,92 +1,108 @@
 package com.example.videocompression
 
+import android.app.Activity
+import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
-import android.view.MotionEvent
-import android.view.View
+import android.os.Environment
+import android.provider.MediaStore
+import android.widget.Button
+import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import com.bumptech.glide.Glide
-import com.example.videocompression.databinding.ActivityMainBinding
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.common.MediaItem
+import com.arthenica.ffmpegkit.FFmpegKit
+import com.arthenica.ffmpegkit.ReturnCode
+import java.io.File
+import java.io.FileOutputStream
+import java.io.OutputStream
 
 class MainActivity : AppCompatActivity() {
-    private lateinit var binding: ActivityMainBinding
-    private var videoUri: Uri? = null
-    private var player: ExoPlayer? = null
+
+    private lateinit var pickVideoButton: Button
+    private lateinit var resultTextView: TextView
+    private lateinit var outputFilePath: String
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        setContentView(R.layout.activity_main)
 
-        // Initially hide playerView and fullscreen
-        binding.playerView.visibility = View.GONE
-        binding.fullscreenButton.visibility = View.GONE
+        pickVideoButton = findViewById(R.id.selectButton)
+        resultTextView = findViewById(R.id.resultTextView)
 
-        binding.selectimage.setOnClickListener {
-            pickVideo.launch("video/*")
-        }
+        val outputDir = getExternalFilesDir(null)
+        val outputFile = File(outputDir, "compressed_video.mp4")
+        outputFilePath = outputFile.absolutePath
 
-        binding.playButton.setOnClickListener {
-            videoUri?.let {
-                initializePlayer(it)
-                binding.videoThumbnail.setImageBitmap(null)
-                binding.playButton.visibility = View.GONE
-                binding.fullscreenButton.visibility = View.VISIBLE
-            }
-        }
-
-        binding.fullscreenButton.setOnClickListener {
-            videoUri?.let {
-                val intent = Intent(this, FullscreenVideoActivity::class.java)
-                intent.putExtra("video_uri", it.toString())
-                startActivity(intent)
-            }
-        }
-
-        // Show controls on mouse/touchpad hover
-        binding.playerView.setOnHoverListener { _, event ->
-            if (event.action == MotionEvent.ACTION_HOVER_ENTER || event.action == MotionEvent.ACTION_HOVER_MOVE) {
-                binding.playerView.showController()
-                binding.fullscreenButton.visibility = View.VISIBLE
-            }
-            false
+        pickVideoButton.setOnClickListener {
+            pickVideoLauncher.launch("video/*")
         }
     }
 
-    private fun initializePlayer(uri: Uri) {
-        binding.playerView.visibility = View.VISIBLE
-        player = ExoPlayer.Builder(this).build().also { exoPlayer ->
-            binding.playerView.player = exoPlayer
-            val mediaItem = MediaItem.fromUri(uri)
-            exoPlayer.setMediaItem(mediaItem)
-            exoPlayer.prepare()
-            exoPlayer.playWhenReady = true
+    private val pickVideoLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        uri?.let { compressVideo(it) }
+    }
+
+    private fun compressVideo(uri: Uri) {
+        val inputPath = FileUtils.getPathFromUri(this, uri)
+        if (inputPath == null) {
+            resultTextView.text = "Cannot get file path"
+            return
+        }
+
+        val command = "-y -i \"$inputPath\" -vcodec libx264 -crf 28 \"$outputFilePath\""
+        resultTextView.text = "Compressing..."
+
+        FFmpegKit.executeAsync(command) { session ->
+            val returnCode = session.returnCode
+            runOnUiThread {
+                if (ReturnCode.isSuccess(returnCode)) {
+                    val outputFile = File(outputFilePath)
+                    val downloadUri = moveToDownloads(this, outputFile)
+
+                    if (downloadUri != null) {
+                        resultTextView.text = "Compression successful.\nSaved to Downloads:\n$downloadUri"
+                    } else {
+                        resultTextView.text = "Compression succeeded but failed to move to Downloads."
+                    }
+                } else {
+                    resultTextView.text = "Compression failed:\n${session.failStackTrace}"
+                }
+            }
         }
     }
 
-    private val pickVideo = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) {
-            videoUri = uri
+    private fun moveToDownloads(context: Activity, file: File): Uri? {
+        return try {
+            val downloadsFolder = Environment.DIRECTORY_DOWNLOADS
+            val values = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, "compressed_video.mp4")
+                put(MediaStore.Downloads.MIME_TYPE, "video/mp4")
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    put(MediaStore.Downloads.RELATIVE_PATH, downloadsFolder)
+                    put(MediaStore.Downloads.IS_PENDING, 1)
+                }
+            }
 
-            // Show thumbnail from video
-            Glide.with(this)
-                .asBitmap()
-                .load(uri)
-                .frame(1000000)
-                .into(binding.videoThumbnail)
+            val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+            uri?.let {
+                val outputStream: OutputStream? = context.contentResolver.openOutputStream(it)
+                val inputStream = file.inputStream()
+                inputStream.copyTo(outputStream!!)
+                outputStream.close()
+                inputStream.close()
 
-            // Make play button visible
-            binding.playButton.visibility = View.VISIBLE
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    values.clear()
+                    values.put(MediaStore.Downloads.IS_PENDING, 0)
+                    context.contentResolver.update(it, values, null, null)
+                }
+            }
+            uri
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
         }
-    }
-
-    override fun onStop() {
-        super.onStop()
-        player?.release()
-        player = null
     }
 }

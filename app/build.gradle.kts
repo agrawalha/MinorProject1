@@ -8,7 +8,8 @@ plugins {
 android {
     namespace = "com.example.videocompression"
     compileSdk = 35
-    buildFeatures{
+
+    buildFeatures {
         viewBinding = true
     }
 
@@ -18,7 +19,6 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -31,14 +31,27 @@ android {
             )
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
     kotlinOptions {
         jvmTarget = "11"
     }
+
+    packaging {
+        resources {
+            excludes += setOf(
+                "META-INF/LICENSE.md",
+                "META-INF/NOTICE.md",          // ✅ This is the missing one
+                "META-INF/LICENSE-notice.md"   // Optional: in case any library adds this variant
+            )
+        }
+    }
 }
+
 
 dependencies {
     // Firebase (using BOM for version management)
@@ -60,8 +73,15 @@ dependencies {
 
     // Media Processing - CHANGE THIS LINE!
     // OLD: implementation("com.arthenica:mobile-ffmpeg-full:4.4")
-    implementation(files("libs/ffmpeg-kit-full-gpl-6.0-2.LTS.aar"))
-    implementation("com.arthenica:smart-exception-java9:0.2.1")
+
+    implementation(files(
+        "libs/ffmpeg-kit-full-gpl-6.0-2.LTS.aar",
+        "libs/smart-exception-java-0.2.1.jar",
+        "libs/smart-exception-common-0.2.1.jar"
+    ))
+
+    //implementation(files("libs/ffmpeg-kit-full-gpl-6.0-2.LTS.aar"))
+   // implementation("com.arthenica:smart-exception-java9:0.2.1")
 
     implementation("androidx.media3:media3-exoplayer:1.3.1")
     implementation("androidx.media3:media3-ui:1.3.1")
@@ -73,6 +93,7 @@ dependencies {
     implementation(libs.material)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.databinding.compiler.common)
 
     // Testing
     testImplementation(libs.junit)
