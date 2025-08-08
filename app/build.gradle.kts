@@ -95,8 +95,20 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.databinding.compiler.common)
 
+    implementation("com.microsoft.onnxruntime:onnxruntime-mobile:1.16.3")
     // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+}
+
+python {
+    buildPython "C:/Path/To/Python/python.exe"
+    pip {
+        install "numpy"
+        install "opencv-python"
+        install "torch"
+        install "torchvision"
+        install "Pillow"
+    }
 }
